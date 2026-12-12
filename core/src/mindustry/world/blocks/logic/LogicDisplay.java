@@ -6,6 +6,7 @@ import arc.graphics.g2d.*;
 import arc.math.*;
 import arc.struct.*;
 import arc.util.*;
+import arc.util.FloatConverter;
 import mindustry.*;
 import mindustry.annotations.Annotations.*;
 import mindustry.game.EventType.*;
@@ -45,7 +46,8 @@ public class LogicDisplay extends Block{
     /** When the content type of a draw command is this number, it counts as a display. */
     public static final int displayDrawType = 30;
 
-    public static final float scaleStep = 0.05f;
+    // The range of supported magnitudes is 9.765625E-4f to 252f
+    public static final FloatConverter scaleConverter = new FloatConverter(4, 5);
 
     public int maxSides = 25;
 
@@ -233,7 +235,7 @@ public class LogicDisplay extends Block{
                                 }
                             }
                             case commandTranslate -> Draw.trans((transform == null ? (transform = new Mat()) : transform).translate(x, y));
-                            case commandScale -> Draw.trans((transform == null ? (transform = new Mat()) : transform).scale(x * scaleStep, y * scaleStep));
+                            case commandScale -> Draw.trans((transform == null ? (transform = new Mat()) : transform).scale(scaleConverter.decode(x), scaleConverter.decode(y)));
                             case commandRotate-> Draw.trans((transform == null ? (transform = new Mat()) : transform).rotate(p1));
                             case commandResetTransform -> Draw.trans((transform == null ? (transform = new Mat()) : transform).idt());
                         }

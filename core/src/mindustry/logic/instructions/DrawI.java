@@ -1,5 +1,6 @@
 package mindustry.logic.instructions;
 
+import arc.math.*;
 import arc.util.*;
 import mindustry.*;
 import mindustry.gen.*;
@@ -107,13 +108,17 @@ public class DrawI implements LogicInstruction{
                 num1 = packed & 0x3FF;
                 num4 = packed >> 10;
             }else if(type == LogicDisplay.commandScale){
-                xval = packSign((int)(x.numf() / LogicDisplay.scaleStep));
-                yval = packSign((int)(y.numf() / LogicDisplay.scaleStep));
+                xval = packSign(LogicDisplay.scaleConverter.encode(clampMag(x.numf(), LogicDisplay.scaleConverter.maxValue)));
+                yval = packSign(LogicDisplay.scaleConverter.encode(clampMag(y.numf(), LogicDisplay.scaleConverter.maxValue)));
             }
 
             //add graphics calls, cap graphics buffer size
             exec.graphicsBuffer.add(DisplayCmd.get(type, xval, yval, num1, packSign(p2.numi()), packSign(p3.numi()), num4));
         }
+    }
+
+    static float clampMag(float value, float maxMagnitude){
+        return Mathf.clamp(value, -maxMagnitude, maxMagnitude);
     }
 
     static int pack(int value){
